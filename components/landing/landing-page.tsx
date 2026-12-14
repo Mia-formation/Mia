@@ -18,6 +18,7 @@ import WaitlistForm from '@/components/landing/waitlist-form'
 import SpaceSwitch from '@/components/layout/space-switch'
 import { FOOTER_COLS } from '@/components/landing/footer-links'
 import QualiopiBadge from '@/components/layout/qualiopi-badge'
+import NewsletterForm from '@/components/newsletter/newsletter-form'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -926,19 +927,7 @@ export default function LandingPage({
               <p className="text-[14px] mb-4" style={{ color: 'var(--mia-slate)' }}>
                 Actualités mensuelles sur les compétences.
               </p>
-              <div className="footer-newsletter-row flex gap-2">
-                <input
-                  placeholder="Email"
-                  className="flex-1 rounded-[8px] px-3 py-2.5 text-[14px] outline-none"
-                  style={{ background: '#22222A', border: '1px solid #33333D', color: '#fff' }}
-                />
-                <button
-                  type="button"
-                  className="px-4 py-2.5 rounded-[32px] font-semibold text-[13px] text-white transition-all hover:-translate-y-px"
-                  style={{ background: 'var(--mia-purple)' }}>
-                  S&apos;abonner
-                </button>
-              </div>
+              <NewsletterForm source={`Pied de page ${space}`} />
             </div>
           </div>
 

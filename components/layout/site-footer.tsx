@@ -4,6 +4,7 @@ import Link from 'next/link'
 import logoLightSrc from '@/public/logo-light.png'
 import { FOOTER_COLS } from '@/components/landing/footer-links'
 import QualiopiBadge from '@/components/layout/qualiopi-badge'
+import NewsletterForm from '@/components/newsletter/newsletter-form'
 
 const LINK_COLS = FOOTER_COLS
 
@@ -40,10 +41,7 @@ export default function SiteFooter() {
           <div>
             <p className="sf-col-heading">Newsletter</p>
             <p className="sf-newsletter-sub">Actualités mensuelles sur les compétences.</p>
-            <div className="sf-newsletter-row">
-              <input className="sf-newsletter-input" placeholder="Email" type="email" />
-              <button type="button" className="sf-newsletter-btn">S&apos;abonner</button>
-            </div>
+            <NewsletterForm source="Pied de page" />
           </div>
         </div>
 

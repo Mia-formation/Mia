@@ -746,3 +746,31 @@ export async function sendPlanifierConfirmationEmail(input: PlanifierInput) {
     `),
   })
 }
+
+// Secours : si l'inscription automatique à Zoho Campaigns échoue, l'équipe reçoit
+// le contact par email pour l'ajouter à la main dans la liste newsletter.
+export async function sendNewsletterFallbackEmail(params: {
+  email: string
+  firstName?: string
+  source?: string
+}) {
+  const email     = escapeHtml(params.email)
+  const firstName = params.firstName ? escapeHtml(params.firstName) : '—'
+  const source    = params.source ? escapeHtml(params.source) : 'Site web'
+
+  await transporter.sendMail({
+    from:    FROM,
+    to:      CONTACT_TO,
+    subject: `Nouvelle inscription newsletter : ${params.email}`,
+    html: shell(`
+      ${badge('Newsletter')}
+      ${heading('Nouvelle inscription à ajouter dans Zoho Campaigns')}
+      ${para("L'ajout automatique dans Zoho Campaigns n'a pas fonctionné. La personne a coché la case de consentement : ajoutez-la à la liste newsletter.")}
+      ${infoBox(`
+        <p style="margin:0 0 4px;font-size:14px;color:${NEAR_BK};"><strong>Email :</strong> ${email}</p>
+        <p style="margin:0 0 4px;font-size:14px;color:${NEAR_BK};"><strong>Prénom :</strong> ${firstName}</p>
+        <p style="margin:0;font-size:14px;color:${NEAR_BK};"><strong>Formulaire :</strong> ${source}</p>
+      `)}
+    `),
+  })
+}
