@@ -103,7 +103,7 @@ export default function PrivacyPage() {
             <li><strong>MongoDB Atlas</strong> — base de données hébergée en Europe</li>
             <li><strong>Vercel Inc.</strong> — hébergement de la plateforme et analytics anonymisés</li>
             <li><strong>Cloudinary</strong> — stockage des fichiers et documents</li>
-            <li><strong>Zoho Corporation</strong> — envoi des emails transactionnels</li>
+            <li><strong>Zoho Corporation</strong> — envoi des emails transactionnels et de la newsletter (Zoho Campaigns, avec votre consentement)</li>
             <li><strong>Google LLC</strong> — intégration Google Calendar pour les sessions</li>
           </ul>
           <p className="lg-p">
