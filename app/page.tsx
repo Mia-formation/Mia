@@ -50,7 +50,7 @@ export default async function HomePage() {
     '@type': 'EducationalOrganization',
     name: 'MIA Académie',
     url: 'https://mia-academie.com',
-    logo: 'https://mia-academie.com/og-image.jpg',
+    logo: 'https://mia-academie.com/logo-carre-mia.png',
     email: 'contact@mia-academie.com',
     description:
       'Centre de formation professionnelle à Paris proposant des formations certifiées en développement web, data science, design et marketing digital.',
