@@ -309,6 +309,81 @@ export default function LandingPage({
         )
       })
 
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      // Barre de progression de lecture
+      gsap.fromTo('#scroll-progress', { scaleX: 0 }, {
+        scaleX: 1, ease: 'none',
+        scrollTrigger: { start: 0, end: 'max', scrub: 0.3 },
+      })
+
+      // Hero : léger parallaxe en sortie d'écran
+      if (!reduce) {
+        gsap.to('#hero-inner', {
+          y: 120, opacity: 0.2, ease: 'none',
+          scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true },
+        })
+      }
+
+      // Étiquettes et titres de section : apparition en glissé + révélation
+      document.querySelectorAll<HTMLElement>('section:not(#hero) .section-label, section:not(#hero) h2').forEach((el) => {
+        if (el.closest('.reveal-up')) {
+          el.style.opacity = '1'
+          return
+        }
+        const isLabel = el.classList.contains('section-label')
+        gsap.fromTo(el,
+          isLabel ? { opacity: 0, x: -24 } : { opacity: 0, y: 50, clipPath: 'inset(0 0 100% 0)' },
+          isLabel
+            ? { opacity: 1, x: 0, duration: 0.6, ease: 'power3.out',
+                scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+                onComplete: () => el.classList.add('is-in') }
+            : { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', duration: 0.9, ease: 'power4.out',
+                scrollTrigger: { trigger: el, start: 'top 88%', once: true } },
+        )
+      })
+
+      // Grilles de cartes : cascade
+      document.querySelectorAll<HTMLElement>('.stagger-grid').forEach((grid) => {
+        const items = grid.querySelectorAll<HTMLElement>(':scope > .stagger-item')
+        gsap.fromTo(items,
+          { opacity: 0, y: 60, scale: 0.94, rotateX: 8 },
+          { opacity: 1, y: 0, scale: 1, rotateX: 0, duration: 0.85, ease: 'power3.out', stagger: 0.1,
+            scrollTrigger: { trigger: grid, start: 'top 85%', once: true } },
+        )
+      })
+
+      // Méthode : la ligne se remplit au défilement
+      gsap.fromTo('.methode-line-fill', { scaleX: 0 }, {
+        scaleX: 1, ease: 'none',
+        scrollTrigger: { trigger: '#methode', start: 'top 70%', end: 'center 45%', scrub: 0.6 },
+      })
+
+      // Chiffres fantômes des piliers : glissent depuis la gauche
+      gsap.utils.toArray<HTMLElement>('.pillar-row .ghost-n').forEach((el) => {
+        gsap.fromTo(el, { x: -40, opacity: 0 }, {
+          x: 0, opacity: 1, duration: 0.9, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+        })
+      })
+
+      // Cartes inclinables (effet 3D au survol, ordinateur uniquement)
+      if (!reduce && window.matchMedia('(hover: hover)').matches) {
+        document.querySelectorAll<HTMLElement>('.tilt-card').forEach((card) => {
+          const onMove = (e: PointerEvent) => {
+            const r = card.getBoundingClientRect()
+            const px = (e.clientX - r.left) / r.width - 0.5
+            const py = (e.clientY - r.top) / r.height - 0.5
+            card.style.setProperty('--mx', `${(px + 0.5) * 100}%`)
+            card.style.setProperty('--my', `${(py + 0.5) * 100}%`)
+            gsap.to(card, { rotateY: px * 8, rotateX: -py * 8, y: -4, duration: 0.4, ease: 'power2.out', transformPerspective: 800 })
+          }
+          const onLeave = () => gsap.to(card, { rotateY: 0, rotateX: 0, y: 0, duration: 0.6, ease: 'power3.out' })
+          card.addEventListener('pointermove', onMove)
+          card.addEventListener('pointerleave', onLeave)
+        })
+      }
+
       gsap.fromTo('#cta-inner',
         { y: 40, scale: 0.97 },
         { y: 0, scale: 1, duration: 0.9, ease: 'power3.out',
@@ -326,19 +401,23 @@ export default function LandingPage({
   const methodeSection = (
     <section id="methode" className="relative py-28" style={{ background: 'var(--mia-near-black)', color: '#fff' }}>
       <div className="mx-auto max-w-[1200px] px-8">
-        <SectionLabel>Notre méthode</SectionLabel>
+        <span className="section-label" style={{ color: '#a78bfa' }}>Notre méthode</span>
         <h2 className="font-heading leading-[1.1] tracking-[-0.025em] mb-14 max-w-[640px]"
             style={{ fontSize: 'clamp(28px, 3.5vw, 48px)', color: '#fff', fontWeight: 400 }}>
           Un accompagnement en 4 étapes
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="relative">
+        <div className="methode-line" aria-hidden="true"><span className="methode-line-fill" /></div>
+        <div className="stagger-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {METHODE.map((m) => (
-            <div key={m.n} className="reveal-up methode-step rounded-[20px] p-7">
+            <div key={m.n} className="stagger-item methode-step rounded-[20px] p-7">
+              <span className="methode-dot" aria-hidden="true" />
               <div className="ghost-n ghost-n--light mb-4">{m.n}</div>
               <p className="text-[18px] font-semibold tracking-[-0.02em] mb-2">{m.title}</p>
               <p className="text-[14px] leading-[1.7]" style={{ color: 'rgba(255,255,255,0.6)' }}>{m.desc}</p>
             </div>
           ))}
+        </div>
         </div>
         <div className="mt-12 flex flex-col sm:flex-row sm:items-center gap-4">
           <Link href={PLANIFIER_HREF}
@@ -358,6 +437,7 @@ export default function LandingPage({
     <div className="relative overflow-x-clip" style={{ background: 'var(--surface)', color: 'var(--text-body)' }}>
 
       {/* ══ NAV — transparent over hero, white glass slides in on scroll ════ */}
+      <div id="scroll-progress" aria-hidden="true" />
       <nav id="site-nav" className="nav-glass">
         <div className="nav-bg" aria-hidden="true" />
         <div className="nav-content mx-auto max-w-[1200px] px-8 py-5 grid items-center">
@@ -438,21 +518,25 @@ export default function LandingPage({
                className="relative overflow-hidden text-center px-6 sm:px-8 pt-32 sm:pt-44 pb-16 sm:pb-28"
                style={{ background: 'var(--mia-near-black)', color: '#fff' }}>
         {/* Purple radial glow — top center */}
-        <div className="absolute pointer-events-none"
+        <div className="absolute pointer-events-none hero-glow-a"
              style={{
                top: -240, left: '50%', transform: 'translateX(-50%)',
                width: 900, height: 780,
                background: 'radial-gradient(ellipse at 50% 20%, rgba(107,43,217,0.6) 0%, rgba(107,43,217,0.18) 45%, transparent 70%)',
              }} />
         {/* Warm glow — bottom right */}
-        <div className="absolute pointer-events-none"
+        <div className="absolute pointer-events-none hero-glow-b"
              style={{
                bottom: -100, right: -60,
                width: 340, height: 340,
                background: 'radial-gradient(ellipse at center, rgba(255,119,89,0.22) 0%, transparent 70%)',
              }} />
 
-        <div className="relative mx-auto max-w-[820px]">
+        <div className="hero-orb hero-orb--1" aria-hidden="true" />
+        <div className="hero-orb hero-orb--2" aria-hidden="true" />
+        <div className="hero-grid" aria-hidden="true" />
+
+        <div id="hero-inner" className="relative mx-auto max-w-[820px]">
           {/* Badge */}
           <div id="hero-badge" className="inline-flex items-center gap-2 px-1.5 py-1.5 rounded-full mb-8"
                style={{ border: '1px solid rgba(255,255,255,0.14)', background: 'rgba(255,255,255,0.06)' }}>
@@ -477,7 +561,7 @@ export default function LandingPage({
             <br />
             {hero.line2.map((w, i) => (
               <span key={`l2-${i}`} className="hero-word-wrap">
-                <span className="hero-word" style={{ color: 'var(--mia-violet)' }}>
+                <span className="hero-word hero-gradient">
                   {w}{i < hero.line2.length - 1 ? '\u00a0' : ''}
                 </span>
               </span>
@@ -496,7 +580,7 @@ export default function LandingPage({
             {space === 'accueil' && (
               <div id="espaces" className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left max-w-[720px] mx-auto">
                 {SPACE_CARDS.map(({ href, label, title, desc, cta, Icon }) => (
-                  <Link key={href} href={href} className="space-card group">
+                  <Link key={href} href={href} className="space-card tilt-card group">
                     <span className="space-card-icon"><Icon className="w-5 h-5" /></span>
                     <span className="space-card-label">{label}</span>
                     <span className="space-card-title">{title}</span>
@@ -536,13 +620,19 @@ export default function LandingPage({
 
       {/* ══ BANDEAU DE CONFIANCE ══════════════════════════════════════════════ */}
       <section aria-label="Nos engagements" className="trust-strip">
-        <div className="mx-auto max-w-[1200px] px-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 py-6">
-          {TRUST_ITEMS.map((t) => (
-            <span key={t} className="inline-flex items-center gap-2 text-[13.5px] font-medium" style={{ color: 'var(--text-strong)' }}>
-              <CheckCircle2 className="w-4 h-4 shrink-0" style={{ color: 'var(--text-accent)' }} />
-              {t}
-            </span>
-          ))}
+        <div className="marquee py-6">
+          <div className="marquee-track">
+            {[0, 1].map((dup) => (
+              <div key={dup} className="marquee-group" aria-hidden={dup === 1}>
+                {TRUST_ITEMS.map((t) => (
+                  <span key={t} className="inline-flex items-center gap-2 text-[14px] font-medium whitespace-nowrap" style={{ color: 'var(--text-strong)' }}>
+                    <CheckCircle2 className="w-4 h-4 shrink-0" style={{ color: 'var(--text-accent)' }} />
+                    {t}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -559,11 +649,11 @@ export default function LandingPage({
               Montée en compétences d’un service, intégration de nouveaux collaborateurs ou
               accompagnement d’un projet de transformation : nous construisons avec vous la formation adaptée.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="stagger-grid grid grid-cols-1 md:grid-cols-3 gap-5">
               {ENTREPRISE_OFFRE.map((o, i) => {
                 const Icon = ENTREPRISE_OFFRE_ICONS[i]
                 return (
-                <div key={o.n} className="reveal-up rounded-[20px] p-8"
+                <div key={o.n} className="stagger-item tilt-card anim-card rounded-[20px] p-8"
                      style={{ background: 'var(--surface-card)', border: '1px solid var(--border-default)' }}>
                   <span className="icon-tile mb-5"><Icon className="w-5 h-5" /></span>
                   <p className="text-[19px] font-semibold tracking-[-0.02em] mb-3" style={{ color: 'var(--text-strong)' }}>{o.title}</p>
@@ -576,7 +666,7 @@ export default function LandingPage({
               <Link href={PLANIFIER_HREF}
                     className="inline-flex items-center gap-2.5 px-6 py-3 rounded-[32px] text-white text-[14px] font-semibold transition-all hover:-translate-y-px"
                     style={{ background: 'var(--mia-purple)' }}>
-                Réserver mon audit gratuit <ArrowRight className="w-4 h-4" />
+                <span className="btn-shine" aria-hidden="true" />Réserver mon audit gratuit <ArrowRight className="w-4 h-4" />
               </Link>
               {space === 'entreprises' ? (
                 <Link href={DEVIS_HREF}
@@ -609,9 +699,9 @@ export default function LandingPage({
               Chaque métier a ses tâches répétitives. Nous formons vos équipes sur leurs vrais dossiers,
               pour qu’elles appliquent l’IA dès le retour au bureau.
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="stagger-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {METIERS.map(({ Icon, title, desc }) => (
-                <div key={title} className="reveal-up metier-card rounded-[20px] p-7">
+                <div key={title} className="stagger-item tilt-card anim-card metier-card rounded-[20px] p-7">
                   <span className="icon-tile mb-5"><Icon className="w-5 h-5" /></span>
                   <p className="text-[18px] font-semibold tracking-[-0.02em] mb-2" style={{ color: 'var(--text-strong)' }}>{title}</p>
                   <p className="text-[14px] leading-[1.7]" style={{ color: 'var(--text-muted)' }}>{desc}</p>
@@ -916,9 +1006,9 @@ export default function LandingPage({
               Poser ma question <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
-          <div className="reveal-up faq-list">
+          <div className="stagger-grid faq-list">
             {FAQ[space].map(({ q, a }) => (
-              <details key={q} className="faq-item">
+              <details key={q} className="stagger-item faq-item">
                 <summary className="faq-q">
                   <span>{q}</span>
                   <ChevronDown className="faq-chevron w-5 h-5 shrink-0" aria-hidden />
