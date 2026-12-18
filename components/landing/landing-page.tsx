@@ -275,10 +275,12 @@ export default function LandingPage({
       if (!isBackNav) {
         const show = { opacity: 1, y: 0 }
         gsap.timeline({ defaults: { ease: 'power3.out', duration: 0.7 } })
-          .fromTo('#hero-badge',     { y: 18,  opacity: 0 }, { ...show, duration: 0.5 })
-          .fromTo('.hero-word',      { y: 72,  opacity: 0 }, { ...show, stagger: 0.08, duration: 0.8 }, '-=0.3')
-          .fromTo('#hero-sub',       { y: 22,  opacity: 0 }, { ...show, duration: 0.55 }, '<0.2')
-          .fromTo('#hero-ctas > *', { y: 14,  opacity: 0 }, { ...show, stagger: 0.1,  duration: 0.45 }, '<0.2')
+          .fromTo('#hero-badge',     { y: 18, opacity: 0, scale: 0.8 }, { ...show, scale: 1, duration: 0.6, ease: 'back.out(2)' })
+          .fromTo('.hero-word',
+            { y: 110, opacity: 0, rotateX: -80, filter: 'blur(12px)' },
+            { ...show, rotateX: 0, filter: 'blur(0px)', stagger: 0.09, duration: 1.1, ease: 'expo.out' }, '-=0.3')
+          .fromTo('#hero-sub',       { y: 30, opacity: 0, filter: 'blur(6px)' }, { ...show, filter: 'blur(0px)', duration: 0.8 }, '-=0.6')
+          .fromTo('#hero-ctas > *', { y: 50, opacity: 0, scale: 0.92 }, { ...show, scale: 1, stagger: 0.12, duration: 0.8, ease: 'back.out(1.6)' }, '<0.15')
       } else {
         // Back-navigation: hero already scrolled past — reveal everything immediately
         gsap.set('#hero-badge, .hero-word, #hero-sub, #hero-ctas > *', { opacity: 1, y: 0 })
@@ -294,18 +296,18 @@ export default function LandingPage({
 
       document.querySelectorAll<HTMLElement>('.pillar-row').forEach((el, i) => {
         gsap.fromTo(el,
-          { opacity: 0, y: 40 },
-          { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out',
-            scrollTrigger: { trigger: el, start: 'top 82%', once: true, refreshPriority: -i } },
+          { opacity: 0, x: -80 },
+          { opacity: 1, x: 0, duration: 1, ease: 'expo.out',
+            scrollTrigger: { trigger: el, start: 'top 85%', once: true, refreshPriority: -i } },
         )
       })
 
 
       document.querySelectorAll<HTMLElement>('.reveal-up').forEach((el, i) => {
         gsap.fromTo(el,
-          { opacity: 0, y: 40 },
-          { opacity: 1, y: 0, duration: 0.75, ease: 'power3.out',
-            scrollTrigger: { trigger: el, start: 'top 84%', once: true, refreshPriority: -i } },
+          { opacity: 0, y: 70, filter: 'blur(6px)' },
+          { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1, ease: 'expo.out',
+            scrollTrigger: { trigger: el, start: 'top 86%', once: true, refreshPriority: -i } },
         )
       })
 
@@ -332,6 +334,34 @@ export default function LandingPage({
           return
         }
         const isLabel = el.classList.contains('section-label')
+        if (!isLabel && !reduce) {
+          // Découpe le titre en mots, chaque mot monte depuis un masque
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+          const texts: Text[] = []
+          while (walker.nextNode()) texts.push(walker.currentNode as Text)
+          texts.forEach((t) => {
+            const frag = document.createDocumentFragment()
+            t.data.split(/(\s+)/).forEach((part) => {
+              if (!part) return
+              if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return }
+              const wrap = document.createElement('span')
+              wrap.className = 'w-wrap'
+              const w = document.createElement('span')
+              w.className = 'w'
+              w.textContent = part
+              wrap.appendChild(w)
+              frag.appendChild(wrap)
+            })
+            t.parentNode?.replaceChild(frag, t)
+          })
+          gsap.set(el, { opacity: 1 })
+          gsap.fromTo(el.querySelectorAll('.w'),
+            { yPercent: 115, rotate: 6 },
+            { yPercent: 0, rotate: 0, duration: 1, ease: 'expo.out', stagger: 0.06,
+              scrollTrigger: { trigger: el, start: 'top 88%', once: true } },
+          )
+          return
+        }
         gsap.fromTo(el,
           isLabel ? { opacity: 0, x: -24 } : { opacity: 0, y: 50, clipPath: 'inset(0 0 100% 0)' },
           isLabel
@@ -347,8 +377,8 @@ export default function LandingPage({
       document.querySelectorAll<HTMLElement>('.stagger-grid').forEach((grid) => {
         const items = grid.querySelectorAll<HTMLElement>(':scope > .stagger-item')
         gsap.fromTo(items,
-          { opacity: 0, y: 60, scale: 0.94, rotateX: 8 },
-          { opacity: 1, y: 0, scale: 1, rotateX: 0, duration: 0.85, ease: 'power3.out', stagger: 0.1,
+          { opacity: 0, y: 90, scale: 0.88, rotateX: 18, filter: 'blur(8px)' },
+          { opacity: 1, y: 0, scale: 1, rotateX: 0, filter: 'blur(0px)', duration: 1.1, ease: 'expo.out', stagger: 0.12, transformPerspective: 900,
             scrollTrigger: { trigger: grid, start: 'top 85%', once: true } },
         )
       })
@@ -382,6 +412,67 @@ export default function LandingPage({
           card.addEventListener('pointermove', onMove)
           card.addEventListener('pointerleave', onLeave)
         })
+      }
+
+      if (!reduce) {
+        // Section Méthode : s'ouvre comme un rideau arrondi
+        gsap.fromTo('#methode',
+          { clipPath: 'inset(8% 4% 8% 4% round 40px)' },
+          { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
+            scrollTrigger: { trigger: '#methode', start: 'top 95%', end: 'top 25%', scrub: 0.5 } },
+        )
+
+        // Étapes de la méthode : s'allument une à une avec la ligne
+        gsap.utils.toArray<HTMLElement>('.methode-step').forEach((step, i, all) => {
+          ScrollTrigger.create({
+            trigger: '#methode',
+            start: () => `top+=${(i / all.length) * 260} 60%`,
+            onEnter: () => step.classList.add('is-active'),
+            onLeaveBack: () => step.classList.remove('is-active'),
+          })
+        })
+
+        // Paragraphes d'introduction des sections
+        gsap.utils.toArray<HTMLElement>('section:not(#hero) h2 + p').forEach((p) => {
+          if (p.closest('.reveal-up')) return
+          gsap.fromTo(p, { opacity: 0, y: 30 }, {
+            opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', delay: 0.2,
+            scrollTrigger: { trigger: p, start: 'top 90%', once: true },
+          })
+        })
+
+        // Pied de page : colonnes en cascade
+        gsap.fromTo('#footer .footer-grid > *', { opacity: 0, y: 40 }, {
+          opacity: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.1,
+          scrollTrigger: { trigger: '#footer', start: 'top 90%', once: true },
+        })
+
+        // Halos de l'en-tête qui suivent la souris
+        const hero = document.getElementById('hero')
+        const spot = document.getElementById('hero-spot')
+        if (hero && spot && window.matchMedia('(hover: hover)').matches) {
+          const xTo = gsap.quickTo(spot, 'x', { duration: 0.8, ease: 'power3.out' })
+          const yTo = gsap.quickTo(spot, 'y', { duration: 0.8, ease: 'power3.out' })
+          hero.addEventListener('pointermove', (e) => {
+            const r = hero.getBoundingClientRect()
+            xTo(e.clientX - r.left - 300)
+            yTo(e.clientY - r.top - 300)
+          })
+        }
+
+        // Boutons magnétiques : attirés par la souris
+        if (window.matchMedia('(hover: hover)').matches) {
+          document.querySelectorAll<HTMLElement>('.magnetic').forEach((btn) => {
+            const xTo = gsap.quickTo(btn, 'x', { duration: 0.5, ease: 'elastic.out(1, 0.4)' })
+            const yTo = gsap.quickTo(btn, 'y', { duration: 0.5, ease: 'elastic.out(1, 0.4)' })
+            btn.addEventListener('pointermove', (e) => {
+              const r = btn.getBoundingClientRect()
+              xTo((e.clientX - r.left - r.width / 2) * 0.35)
+              yTo((e.clientY - r.top - r.height / 2) * 0.45)
+            })
+            btn.addEventListener('pointerleave', () => { xTo(0); yTo(0) })
+          })
+        }
       }
 
       gsap.fromTo('#cta-inner',
@@ -421,7 +512,7 @@ export default function LandingPage({
         </div>
         <div className="mt-12 flex flex-col sm:flex-row sm:items-center gap-4">
           <Link href={PLANIFIER_HREF}
-                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-[32px] text-[15px] font-semibold transition-all hover:-translate-y-px"
+                className="magnetic inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-[32px] text-[15px] font-semibold"
                 style={{ background: '#fff', color: 'var(--mia-near-black)' }}>
             {space === 'particuliers' ? 'Parler à un conseiller' : 'Réserver mon audit gratuit'} <ArrowRight className="w-4 h-4" />
           </Link>
@@ -532,6 +623,10 @@ export default function LandingPage({
                background: 'radial-gradient(ellipse at center, rgba(255,119,89,0.22) 0%, transparent 70%)',
              }} />
 
+        <div id="hero-spot" className="hero-spot" aria-hidden="true" />
+        <div className="hero-particles" aria-hidden="true">
+          {Array.from({ length: 18 }).map((_, i) => <span key={i} style={{ '--i': i } as React.CSSProperties} />)}
+        </div>
         <div className="hero-orb hero-orb--1" aria-hidden="true" />
         <div className="hero-orb hero-orb--2" aria-hidden="true" />
         <div className="hero-grid" aria-hidden="true" />
@@ -602,7 +697,7 @@ export default function LandingPage({
             {space === 'entreprises' && (
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link href="/demande-formation"
-                      className="inline-flex items-center gap-2 px-7 py-3.5 rounded-[32px] text-[15px] font-semibold text-white transition-transform hover:-translate-y-px"
+                      className="magnetic inline-flex items-center gap-2 px-7 py-3.5 rounded-[32px] text-[15px] font-semibold text-white"
                       style={{ background: 'var(--mia-purple)' }}>
                   Demander un devis <ArrowRight className="w-4 h-4" />
                 </Link>
@@ -664,7 +759,7 @@ export default function LandingPage({
             </div>
             <div className="mt-10 flex flex-wrap gap-3">
               <Link href={PLANIFIER_HREF}
-                    className="inline-flex items-center gap-2.5 px-6 py-3 rounded-[32px] text-white text-[14px] font-semibold transition-all hover:-translate-y-px"
+                    className="magnetic inline-flex items-center gap-2.5 px-6 py-3 rounded-[32px] text-white text-[14px] font-semibold"
                     style={{ background: 'var(--mia-purple)' }}>
                 <span className="btn-shine" aria-hidden="true" />Réserver mon audit gratuit <ArrowRight className="w-4 h-4" />
               </Link>

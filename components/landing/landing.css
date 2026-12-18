@@ -696,3 +696,165 @@ a:has(> .btn-shine) { position: relative; overflow: hidden; }
   .hero-glow-a, .hero-glow-b, .hero-orb, .hero-grid, .hero-gradient,
   .marquee-track, .methode-dot, .btn-shine::before { animation: none !important; }
 }
+
+/* ═══ Animations — 2e passe : plus de mouvement ═══════════════════════ */
+
+/* Titres découpés en mots */
+.w-wrap {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.w {
+  display: inline-block;
+  transform-origin: 0 100%;
+  will-change: transform;
+}
+
+/* Hero : mots en 3D */
+#hero h1 { perspective: 900px; }
+.hero-word { transform-origin: 50% 100%; }
+
+/* Halo qui suit la souris */
+.hero-spot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.28) 0%, rgba(255, 119, 89, 0.08) 35%, transparent 65%);
+  transform: translate(calc(50vw - 300px), 120px);
+  mix-blend-mode: screen;
+}
+
+/* Particules lumineuses qui montent */
+.hero-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.hero-particles span {
+  position: absolute;
+  bottom: -20px;
+  left: calc(var(--i) * 5.6% + 2%);
+  width: calc(2px + (var(--i) * 7 % 4) * 1px);
+  height: calc(2px + (var(--i) * 7 % 4) * 1px);
+  border-radius: 50%;
+  background: rgba(196, 181, 253, 0.9);
+  box-shadow: 0 0 10px rgba(167, 139, 250, 0.9);
+  opacity: 0;
+  animation: rise calc(9s + (var(--i) * 13 % 7) * 1s) linear infinite;
+  animation-delay: calc(var(--i) * -0.9s);
+}
+@keyframes rise {
+  0%   { transform: translate(0, 0); opacity: 0; }
+  10%  { opacity: 0.9; }
+  80%  { opacity: 0.6; }
+  100% { transform: translate(calc((var(--i) * 17 % 9 - 4) * 12px), -110vh); opacity: 0; }
+}
+
+/* Badge du hero : halo pulsant */
+#hero-badge { position: relative; }
+#hero-badge::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 999px;
+  border: 1px solid rgba(167, 139, 250, 0.6);
+  animation: badgeRing 2.6s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes badgeRing {
+  0%   { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(1.18, 1.5); opacity: 0; }
+}
+
+/* Cartes d'espace : bordure lumineuse qui tourne */
+.space-card { position: relative; isolation: isolate; }
+.space-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--angle, 0deg), transparent 0 70%, #a78bfa 80%, #ff9a7a 88%, transparent 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spinBorder 5s linear infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+@property --angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes spinBorder { to { --angle: 360deg; } }
+
+/* Boutons magnétiques */
+.magnetic { will-change: transform; transition: box-shadow 0.3s ease; }
+.magnetic:hover { box-shadow: 0 12px 34px rgba(107, 43, 217, 0.35); }
+
+/* Méthode : étapes qui s'allument */
+.methode-step { opacity: 1; }
+.methode-step.is-active {
+  border-color: rgba(167, 139, 250, 0.5);
+  background: linear-gradient(160deg, rgba(139, 92, 246, 0.16), rgba(255, 119, 89, 0.05));
+  box-shadow: 0 0 40px rgba(139, 92, 246, 0.15);
+}
+.methode-step.is-active .ghost-n--light {
+  -webkit-text-stroke-color: transparent;
+  color: transparent;
+  background: linear-gradient(100deg, #a78bfa, #ff9a7a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: all 0.6s ease;
+}
+.methode-step.is-active .methode-dot { background: #ff9a7a; }
+
+/* Cartes métier : icône qui flotte doucement */
+.metier-card .icon-tile { animation: floatY 4s ease-in-out infinite; }
+.metier-card:nth-child(2n) .icon-tile { animation-delay: -1.3s; }
+.metier-card:nth-child(3n) .icon-tile { animation-delay: -2.6s; }
+@keyframes floatY {
+  50% { transform: translateY(-5px); }
+}
+
+/* Lignes des piliers qui se tracent */
+.pillar-row { position: relative; }
+
+/* Liens de navigation : soulignement animé */
+.nav-link, .md-trigger { position: relative; }
+.md-root > a.md-trigger::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 4px;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s ease;
+}
+.md-root > a.md-trigger:hover::after { transform: scaleX(1); transform-origin: left; }
+
+/* Menu déroulant : items en cascade */
+.md-group:hover .md-item,
+.md-group:focus-within .md-item { animation: mdIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.md-group:hover .md-item:nth-child(2) { animation-delay: 0.04s; }
+.md-group:hover .md-item:nth-child(3) { animation-delay: 0.08s; }
+.md-group:hover .md-item:nth-child(4) { animation-delay: 0.12s; }
+.md-group:hover .md-item:nth-child(5) { animation-delay: 0.16s; }
+@keyframes mdIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-particles, .hero-spot { display: none; }
+  #hero-badge::after, .space-card::before, .metier-card .icon-tile { animation: none !important; }
+}
+.metier-card.anim-card:hover .icon-tile { animation: none; }
