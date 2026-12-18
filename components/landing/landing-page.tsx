@@ -12,13 +12,17 @@ import Lenis from 'lenis'
 import {
   ArrowRight, MapPin, Phone, Mail, Clock,
   CheckCircle2, BookOpen,
-  Menu, X, User, Building2,
+  Menu, X, User, Building2, ChevronDown,
+  Search, Sparkles, LineChart,
+  Briefcase, Handshake, Users, FileSpreadsheet, Megaphone, GraduationCap,
 } from 'lucide-react'
 import WaitlistForm from '@/components/landing/waitlist-form'
 import SpaceSwitch from '@/components/layout/space-switch'
 import { FOOTER_COLS } from '@/components/landing/footer-links'
 import QualiopiBadge from '@/components/layout/qualiopi-badge'
 import NewsletterForm from '@/components/newsletter/newsletter-form'
+import { MenuDropdowns, MenuAccordion } from '@/components/layout/menu-dropdowns'
+import { PLANIFIER_HREF, DEVIS_HREF } from '@/components/layout/main-menu'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -102,37 +106,16 @@ const FINANCEMENTS: Record<LandingSpace, { n: string; title: string; detail: str
   ],
 }
 
-const NAV_LINKS: Record<LandingSpace, [string, string][]> = {
-  accueil: [
-    ['#espaces',  'Nos offres'   ],
-    ['#about',    'Qui sommes-nous' ],
-    ['#pourquoi', 'Pourquoi MIA' ],
-    ['#contact',  'Contact'      ],
-  ],
-  particuliers: [
-    ['#formations',   'Formations'   ],
-    ['#pourquoi',     'Pourquoi MIA' ],
-    ['#financements', 'Financements' ],
-    ['#contact',      'Contact'      ],
-  ],
-  entreprises: [
-    ['#offre',        'Notre offre'  ],
-    ['#formations',   'Formations'   ],
-    ['#financements', 'Financements' ],
-    ['#contact',      'Contact'      ],
-  ],
-}
-
 const ENTREPRISE_OFFRE = [
   {
     n: '01',
-    title: 'Formations sur mesure',
-    desc: 'Nous construisons le programme avec vous, à partir des besoins réels de vos équipes et de vos objectifs.',
+    title: 'Audit IA gratuit',
+    desc: 'Nous faisons le point avec vous pour repérer les tâches où l’IA fera gagner du temps à vos équipes. Gratuit et sans engagement.',
   },
   {
     n: '02',
-    title: 'Dans vos locaux ou à distance',
-    desc: 'Sessions en présentiel dans votre entreprise, dans nos locaux, ou en classe virtuelle selon vos contraintes.',
+    title: 'Formations sur mesure',
+    desc: 'Nous construisons le programme avec vous, à partir des besoins réels de vos équipes. En présentiel dans votre entreprise, dans nos locaux ou à distance.',
   },
   {
     n: '03',
@@ -166,6 +149,76 @@ const HERO: Record<LandingSpace, { badge: string; badgeShort: string; line1: str
 }
 
 
+/** Bandeau de confiance sous le hero : uniquement des éléments vérifiables. */
+const TRUST_ITEMS = [
+  'Organisme certifié Qualiopi',
+  'Prise en charge OPCO possible',
+  'Présentiel ou à distance',
+  'Formateurs experts du terrain',
+  'Réponse sous 24 h ouvrées',
+]
+
+const ENTREPRISE_OFFRE_ICONS = [Search, Sparkles, LineChart] as const
+
+/** Cas d'usage de l'IA par métier. */
+const METIERS = [
+  { Icon: Briefcase,      title: 'Dirigeants',               desc: 'Préparer vos mails, comptes rendus et notes de synthèse en quelques minutes pour vous concentrer sur les décisions.' },
+  { Icon: Handshake,      title: 'Équipes commerciales',     desc: 'Prospection, relances, propositions commerciales : l’IA prépare le premier jet, vos équipes valident.' },
+  { Icon: Users,          title: 'Ressources humaines',      desc: 'Fiches de poste, annonces, supports d’intégration : gagnez du temps sur les tâches répétitives.' },
+  { Icon: FileSpreadsheet, title: 'Assistants & comptabilité', desc: 'Tableaux, relances, mise en forme de documents : automatisez ce qui vous prend du temps chaque semaine.' },
+  { Icon: Megaphone,      title: 'Marketing & communication', desc: 'Idées de contenus, posts, newsletters et visuels : produisez plus, avec votre ton de marque.' },
+  { Icon: GraduationCap,  title: 'Particuliers',             desc: 'Salarié, demandeur d’emploi ou en reconversion : maîtrisez les outils d’IA attendus par les employeurs.' },
+]
+
+/** Déroulé de l'accompagnement. */
+const METHODE = [
+  { n: '01', title: 'Échange et audit gratuit', desc: 'Un conseiller fait le point avec vous sur vos besoins et repère où l’IA peut vous faire gagner du temps.' },
+  { n: '02', title: 'Programme sur mesure',     desc: 'Nous construisons un parcours adapté à vos métiers, à vos outils et à votre niveau.' },
+  { n: '03', title: 'Formation pratique',       desc: 'En présentiel ou à distance, sur vos vrais cas de travail, pour appliquer dès le lendemain.' },
+  { n: '04', title: 'Suivi et bilan',           desc: 'Évaluation des acquis, bilan de fin de formation et documents pour votre financement.' },
+]
+
+type Faq = { q: string; a: string }
+
+const FAQ_COMMUNES: Faq[] = [
+  { q: 'Faut-il des connaissances techniques pour suivre une formation ?',
+    a: 'Non. Nos formations partent de votre niveau et de votre quotidien. Nous utilisons des exemples concrets, sans jargon technique.' },
+  { q: 'Les formations ont-elles lieu en présentiel ou à distance ?',
+    a: 'Les deux sont possibles : dans nos locaux, dans votre entreprise ou en classe virtuelle, selon vos contraintes.' },
+  { q: 'MIA Académie est-elle certifiée ?',
+    a: 'Oui, MIA Académie est un organisme de formation certifié Qualiopi, ce qui permet la prise en charge de nos formations par les financeurs.' },
+  { q: 'Sous combien de temps suis-je recontacté ?',
+    a: 'Après votre demande, un conseiller vous recontacte sous 24 h ouvrées. Vous recevez aussi un email de confirmation.' },
+]
+
+const FAQ: Record<LandingSpace, Faq[]> = {
+  accueil: [
+    { q: 'À qui s’adressent vos formations ?',
+      a: 'Aux entreprises qui veulent former leurs équipes, et aux particuliers (salariés, demandeurs d’emploi, personnes en reconversion) qui veulent se former à titre individuel.' },
+    { q: 'Comment se passe l’audit gratuit ?',
+      a: 'Vous réservez un créneau, un conseiller échange avec vous sur votre activité et vos besoins, puis vous propose un parcours adapté. C’est gratuit et sans engagement.' },
+    { q: 'Comment financer ma formation ?',
+      a: 'Les entreprises peuvent mobiliser leur OPCO ou leur plan de développement des compétences. Les particuliers peuvent passer par France Travail (AIF), leur employeur, ou payer en 3 fois.' },
+    ...FAQ_COMMUNES,
+  ],
+  particuliers: [
+    { q: 'Comment financer ma formation ?',
+      a: 'Selon votre situation : France Travail (AIF) pour les demandeurs d’emploi, votre employeur via le plan de formation, ou l’autofinancement avec paiement en 3 fois.' },
+    { q: 'Comment m’inscrire ?',
+      a: 'Créez votre compte ou prenez rendez-vous avec un conseiller : il vous aide à choisir la formation et à monter votre dossier de financement.' },
+    ...FAQ_COMMUNES,
+  ],
+  entreprises: [
+    { q: 'Comment se passe l’audit gratuit ?',
+      a: 'Vous réservez un créneau, un conseiller échange avec vous sur votre activité et repère les tâches où l’IA fera gagner du temps à vos équipes. C’est gratuit et sans engagement.' },
+    { q: 'Peut-on adapter la formation à nos outils et à nos métiers ?',
+      a: 'Oui, c’est le principe : le programme est construit à partir de vos enjeux, de vos outils et de vrais cas de travail de vos collaborateurs.' },
+    { q: 'La formation peut-elle être prise en charge par notre OPCO ?',
+      a: 'Une prise en charge est possible selon votre branche. Nous vous aidons dans les démarches et fournissons les documents nécessaires.' },
+    ...FAQ_COMMUNES,
+  ],
+}
+
 const SPACE_CARDS = [
   {
     href: '/particuliers',
@@ -198,7 +251,6 @@ export default function LandingPage({
   categories?: LandingCategory[]
   space?: LandingSpace
 }) {
-  const navLinks = NAV_LINKS[space]
   const hero = HERO[space]
   const rafRef   = useRef<((time: number) => void) | null>(null)
   const lenisRef = useRef<Lenis | null>(null)
@@ -271,10 +323,36 @@ export default function LandingPage({
     }
   }, [])
 
-  const scrollTo = (href: string) => (e: React.MouseEvent) => {
-    e.preventDefault()
-    lenisRef.current?.scrollTo(href)
-  }
+  const methodeSection = (
+    <section id="methode" className="relative py-28" style={{ background: 'var(--mia-near-black)', color: '#fff' }}>
+      <div className="mx-auto max-w-[1200px] px-8">
+        <SectionLabel>Notre méthode</SectionLabel>
+        <h2 className="font-heading leading-[1.1] tracking-[-0.025em] mb-14 max-w-[640px]"
+            style={{ fontSize: 'clamp(28px, 3.5vw, 48px)', color: '#fff', fontWeight: 400 }}>
+          Un accompagnement en 4 étapes
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {METHODE.map((m) => (
+            <div key={m.n} className="reveal-up methode-step rounded-[20px] p-7">
+              <div className="ghost-n ghost-n--light mb-4">{m.n}</div>
+              <p className="text-[18px] font-semibold tracking-[-0.02em] mb-2">{m.title}</p>
+              <p className="text-[14px] leading-[1.7]" style={{ color: 'rgba(255,255,255,0.6)' }}>{m.desc}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-12 flex flex-col sm:flex-row sm:items-center gap-4">
+          <Link href={PLANIFIER_HREF}
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-[32px] text-[15px] font-semibold transition-all hover:-translate-y-px"
+                style={{ background: '#fff', color: 'var(--mia-near-black)' }}>
+            {space === 'particuliers' ? 'Parler à un conseiller' : 'Réserver mon audit gratuit'} <ArrowRight className="w-4 h-4" />
+          </Link>
+          <span className="text-[14px]" style={{ color: 'rgba(255,255,255,0.55)' }}>
+            Gratuit et sans engagement. Réponse sous 24 h ouvrées.
+          </span>
+        </div>
+      </div>
+    </section>
+  )
 
   return (
     <div className="relative overflow-x-clip" style={{ background: 'var(--surface)', color: 'var(--text-body)' }}>
@@ -294,22 +372,19 @@ export default function LandingPage({
             </div>
           </Link>
 
-          <div className="hidden lg:flex items-center gap-5">
-            <SpaceSwitch space={space === 'accueil' ? undefined : space} />
-            {navLinks.map(([href, label]) => (
-              <a key={href} href={href}
-                 onClick={scrollTo(href)}
-                 className="nav-link text-[14px] font-medium">
-                {label}
-              </a>
-            ))}
+          <div className="hidden lg:flex items-center">
+            <MenuDropdowns linkClassName="nav-link" />
           </div>
 
           {/* Col 3 — CTA on desktop, hamburger on mobile (single grid cell) */}
-          <div className="flex items-center justify-self-end">
+          <div className="flex items-center gap-2 justify-self-end">
             <Link href="/login"
+                  className="nav-link hidden lg:inline-flex items-center text-[14px] font-medium px-3 py-2.5">
+              Mon espace
+            </Link>
+            <Link href={PLANIFIER_HREF}
                   className="nav-btn-primary hidden lg:inline-flex items-center gap-2 text-[14px] font-semibold px-5 py-2.5 rounded-[32px] hover:-translate-y-px transition-transform">
-              Mon espace <ArrowRight className="w-3.5 h-3.5" />
+              Prendre rendez-vous <ArrowRight className="w-3.5 h-3.5" />
             </Link>
             <button
               type="button"
@@ -346,17 +421,14 @@ export default function LandingPage({
         </div>
         <div className="nav-side-switch"><SpaceSwitch space={space === 'accueil' ? undefined : space} onNavigate={() => setMenuOpen(false)} /></div>
         <nav className="nav-side-links">
-          {navLinks.map(([href, label]) => (
-            <a key={href} href={href}
-               onClick={(e) => { scrollTo(href)(e); setMenuOpen(false) }}
-               className="nav-side-link">
-              {label}
-            </a>
-          ))}
+          <MenuAccordion onNavigate={() => setMenuOpen(false)} />
         </nav>
-        <div className="nav-side-cta-wrap">
-          <Link href="/login" className="nav-side-cta" onClick={() => setMenuOpen(false)}>
-            Mon espace <ArrowRight className="w-4 h-4" />
+        <div className="nav-side-cta-wrap flex flex-col gap-3">
+          <Link href={PLANIFIER_HREF} className="nav-side-cta" onClick={() => setMenuOpen(false)}>
+            Prendre rendez-vous <ArrowRight className="w-4 h-4" />
+          </Link>
+          <Link href="/login" className="nav-side-cta nav-side-cta--ghost" onClick={() => setMenuOpen(false)}>
+            Mon espace
           </Link>
         </div>
       </div>
@@ -434,6 +506,12 @@ export default function LandingPage({
                     </span>
                   </Link>
                 ))}
+                <p className="sm:col-span-2 text-center text-[14px] mt-2" style={{ color: 'rgba(255,255,255,0.55)' }}>
+                  Vous ne savez pas par où commencer ?{' '}
+                  <Link href={PLANIFIER_HREF} className="font-semibold underline underline-offset-4" style={{ color: '#fff' }}>
+                    Prenez rendez-vous avec un conseiller
+                  </Link>
+                </p>
               </div>
             )}
             {space === 'particuliers' && <WaitlistForm />}
@@ -456,9 +534,20 @@ export default function LandingPage({
         </div>
       </section>
 
-      {/* ══ FORMATIONS — 3-col card grid ══════════════════════════════════════ */}
+      {/* ══ BANDEAU DE CONFIANCE ══════════════════════════════════════════════ */}
+      <section aria-label="Nos engagements" className="trust-strip">
+        <div className="mx-auto max-w-[1200px] px-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 py-6">
+          {TRUST_ITEMS.map((t) => (
+            <span key={t} className="inline-flex items-center gap-2 text-[13.5px] font-medium" style={{ color: 'var(--text-strong)' }}>
+              <CheckCircle2 className="w-4 h-4 shrink-0" style={{ color: 'var(--text-accent)' }} />
+              {t}
+            </span>
+          ))}
+        </div>
+      </section>
+
       {/* ══ OFFRE ENTREPRISES ═════════════════════════════════════════════════ */}
-      {space === 'entreprises' && (
+      {space !== 'particuliers' && (
         <section id="offre" className="relative py-28">
           <div className="mx-auto max-w-[1200px] px-8">
             <SectionLabel>Notre offre entreprises</SectionLabel>
@@ -471,25 +560,69 @@ export default function LandingPage({
               accompagnement d’un projet de transformation : nous construisons avec vous la formation adaptée.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {ENTREPRISE_OFFRE.map((o) => (
+              {ENTREPRISE_OFFRE.map((o, i) => {
+                const Icon = ENTREPRISE_OFFRE_ICONS[i]
+                return (
                 <div key={o.n} className="reveal-up rounded-[20px] p-8"
-                     style={{ background: 'var(--surface-muted)', border: '1px solid var(--border-default)' }}>
-                  <div className="text-[11px] font-bold tracking-[0.08em] mb-4" style={{ color: 'var(--text-accent)' }}>{o.n}</div>
+                     style={{ background: 'var(--surface-card)', border: '1px solid var(--border-default)' }}>
+                  <span className="icon-tile mb-5"><Icon className="w-5 h-5" /></span>
                   <p className="text-[19px] font-semibold tracking-[-0.02em] mb-3" style={{ color: 'var(--text-strong)' }}>{o.title}</p>
                   <p className="text-[14px] leading-[1.75]" style={{ color: 'var(--text-muted)' }}>{o.desc}</p>
                 </div>
-              ))}
+                )
+              })}
             </div>
-            <div className="mt-10">
-              <Link href="/demande-formation"
+            <div className="mt-10 flex flex-wrap gap-3">
+              <Link href={PLANIFIER_HREF}
                     className="inline-flex items-center gap-2.5 px-6 py-3 rounded-[32px] text-white text-[14px] font-semibold transition-all hover:-translate-y-px"
                     style={{ background: 'var(--mia-purple)' }}>
-                Demander un devis <ArrowRight className="w-4 h-4" />
+                Réserver mon audit gratuit <ArrowRight className="w-4 h-4" />
               </Link>
+              {space === 'entreprises' ? (
+                <Link href={DEVIS_HREF}
+                      className="inline-flex items-center gap-2.5 px-6 py-3 rounded-[32px] text-[14px] font-semibold transition-all hover:-translate-y-px"
+                      style={{ color: 'var(--text-strong)', border: '1.5px solid var(--border-default)' }}>
+                  Demander un devis
+                </Link>
+              ) : (
+                <Link href="/entreprises"
+                      className="inline-flex items-center gap-2.5 px-6 py-3 rounded-[32px] text-[14px] font-semibold transition-all hover:-translate-y-px"
+                      style={{ color: 'var(--text-strong)', border: '1.5px solid var(--border-default)' }}>
+                  Découvrir l’espace Entreprises
+                </Link>
+              )}
             </div>
           </div>
         </section>
       )}
+
+      {/* ══ FORMATIONS PAR MÉTIER ═════════════════════════════════════════════ */}
+      {space !== 'particuliers' && (
+        <section id="metiers" className="relative py-28" style={{ background: 'var(--surface-muted)' }}>
+          <div className="mx-auto max-w-[1200px] px-8">
+            <SectionLabel>Formations par métier</SectionLabel>
+            <h2 className="font-heading leading-[1.1] tracking-[-0.025em] mb-6 max-w-[640px]"
+                style={{ fontSize: 'clamp(28px, 3.5vw, 48px)', color: 'var(--text-strong)', fontWeight: 400 }}>
+              L’IA appliquée à votre quotidien
+            </h2>
+            <p className="text-[15px] leading-[1.82] mb-14 max-w-[620px]" style={{ color: 'var(--text-muted)' }}>
+              Chaque métier a ses tâches répétitives. Nous formons vos équipes sur leurs vrais dossiers,
+              pour qu’elles appliquent l’IA dès le retour au bureau.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {METIERS.map(({ Icon, title, desc }) => (
+                <div key={title} className="reveal-up metier-card rounded-[20px] p-7">
+                  <span className="icon-tile mb-5"><Icon className="w-5 h-5" /></span>
+                  <p className="text-[18px] font-semibold tracking-[-0.02em] mb-2" style={{ color: 'var(--text-strong)' }}>{title}</p>
+                  <p className="text-[14px] leading-[1.7]" style={{ color: 'var(--text-muted)' }}>{desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {space !== 'particuliers' && methodeSection}
 
       {space !== 'accueil' && (<>
       <section id="formations" className="py-24" style={{ background: 'var(--surface)' }}>
@@ -588,6 +721,8 @@ export default function LandingPage({
       </section>
       </>)}
 
+      {space === 'particuliers' && methodeSection}
+
       {/* ══ À PROPOS ══════════════════════════════════════════════════════════ */}
       {space === 'accueil' && (<>
       <section id="about" className="relative py-28">
@@ -632,7 +767,7 @@ export default function LandingPage({
           <SectionLabel>Pourquoi nous choisir ?</SectionLabel>
           <h2 className="font-heading leading-[1.1] tracking-[-0.025em] mb-16 max-w-[580px]"
               style={{ fontSize: 'clamp(28px, 3.5vw, 44px)', color: 'var(--text-strong)', fontWeight: 400 }}>
-            La seule académie avec double expertise Conseil &amp; Formation
+            Ce qui fait la différence MIA Académie
           </h2>
 
           {(space === 'entreprises' ? PILLARS_ENTREPRISES : PILLARS).map((p, pidx) => (
@@ -762,6 +897,39 @@ export default function LandingPage({
       </section>
       </>)}
 
+      {/* ══ FAQ ═══════════════════════════════════════════════════════════════ */}
+      <section id="faq" className="relative py-28">
+        <div className="info-two-col mx-auto max-w-[1200px] px-8 grid gap-20 items-start"
+             style={{ gridTemplateColumns: '0.8fr 1.2fr' }}>
+          <div className="reveal-up">
+            <SectionLabel>Questions fréquentes</SectionLabel>
+            <h2 className="font-heading leading-[1.1] tracking-[-0.025em] mb-5"
+                style={{ fontSize: 'clamp(28px, 3.5vw, 44px)', color: 'var(--text-strong)', fontWeight: 400 }}>
+              Vos questions,<br />nos réponses
+            </h2>
+            <p className="text-[15px] leading-[1.75] mb-8" style={{ color: 'var(--text-muted)' }}>
+              Vous ne trouvez pas votre réponse ? Un conseiller vous répond directement.
+            </p>
+            <Link href={PLANIFIER_HREF}
+                  className="inline-flex items-center gap-2.5 px-6 py-3 rounded-[32px] text-white text-[14px] font-semibold transition-all hover:-translate-y-px"
+                  style={{ background: 'var(--mia-purple)' }}>
+              Poser ma question <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+          <div className="reveal-up faq-list">
+            {FAQ[space].map(({ q, a }) => (
+              <details key={q} className="faq-item">
+                <summary className="faq-q">
+                  <span>{q}</span>
+                  <ChevronDown className="faq-chevron w-5 h-5 shrink-0" aria-hidden />
+                </summary>
+                <p className="faq-a">{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ── Vous êtes formateur ? ───────────────────────────────────── */}
       {space === 'accueil' && (<>
       <section className="relative py-20" style={{ background: 'var(--surface-default)' }}>
@@ -889,7 +1057,7 @@ export default function LandingPage({
       <footer id="footer" style={{ background: 'var(--mia-near-black)', color: '#fff' }}>
         <div className="mx-auto max-w-[1200px] px-8 pt-16 pb-10">
           <div className="footer-grid grid gap-10 mb-14"
-               style={{ gridTemplateColumns: '1.4fr 1fr 1fr 1.4fr' }}>
+               style={{ gridTemplateColumns: '1.4fr 1fr 1fr 1fr 1.4fr' }}>
             {/* Brand */}
             <div className="footer-brand">
               <div className="mb-4">

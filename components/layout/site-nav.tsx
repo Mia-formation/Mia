@@ -7,30 +7,10 @@ import Image from 'next/image'
 import logoLightSrc from '@/public/logo-light.png'
 import { ArrowRight, Menu, X } from 'lucide-react'
 import SpaceSwitch, { type Space } from '@/components/layout/space-switch'
-
-const NAV_LINKS: Record<Space, [string, string][]> = {
-  accueil: [
-    ['/#espaces',  'Nos offres'      ],
-    ['/#about',    'Qui sommes-nous' ],
-    ['/#pourquoi', 'Pourquoi MIA'    ],
-    ['/#contact',  'Contact'         ],
-  ],
-  particuliers: [
-    ['/particuliers#formations',   'Formations'   ],
-    ['/particuliers#pourquoi',     'Pourquoi MIA' ],
-    ['/particuliers#financements', 'Financements' ],
-    ['/particuliers#contact',      'Contact'      ],
-  ],
-  entreprises: [
-    ['/entreprises#offre',        'Notre offre'  ],
-    ['/entreprises#formations',   'Formations'   ],
-    ['/entreprises#financements', 'Financements' ],
-    ['/entreprises#contact',      'Contact'      ],
-  ],
-}
+import { MenuDropdowns, MenuAccordion } from '@/components/layout/menu-dropdowns'
+import { PLANIFIER_HREF } from '@/components/layout/main-menu'
 
 export default function SiteNav({ space = 'accueil' }: { space?: Space } = {}) {
-  const navLinks = NAV_LINKS[space]
   const switchSpace = space === 'accueil' ? undefined : space
   const [scrolled,  setScrolled]  = useState(false)
   const [menuOpen,  setMenuOpen]  = useState(false)
@@ -58,20 +38,19 @@ export default function SiteNav({ space = 'accueil' }: { space?: Space } = {}) {
           </Link>
 
           {/* Desktop nav links */}
-          <div className="hidden lg:flex items-center gap-5">
-            <SpaceSwitch space={switchSpace} />
-            {navLinks.map(([href, label]) => (
-              <Link key={href} href={href} className="sn-link text-[14px] font-medium">
-                {label}
-              </Link>
-            ))}
+          <div className="hidden lg:flex items-center">
+            <MenuDropdowns linkClassName="sn-link" />
           </div>
 
           {/* Col 3 — CTA on desktop, hamburger on mobile */}
-          <div className="flex items-center justify-self-end">
+          <div className="flex items-center gap-2 justify-self-end">
             <Link href="/login"
+                  className="sn-link hidden lg:inline-flex items-center text-[14px] font-medium px-3 py-2.5">
+              Mon espace
+            </Link>
+            <Link href={PLANIFIER_HREF}
                   className="sn-btn-primary hidden lg:inline-flex items-center gap-2 text-[14px] font-semibold px-5 py-2.5 rounded-[32px] hover:-translate-y-px transition-transform">
-              Mon espace <ArrowRight className="w-3.5 h-3.5" />
+              Prendre rendez-vous <ArrowRight className="w-3.5 h-3.5" />
             </Link>
             <button
               type="button"
@@ -113,17 +92,15 @@ export default function SiteNav({ space = 'accueil' }: { space?: Space } = {}) {
         </div>
 
         <nav className="sn-side-links">
-          {navLinks.map(([href, label]) => (
-            <Link key={href} href={href} className="sn-side-link"
-                  onClick={() => setMenuOpen(false)}>
-              {label}
-            </Link>
-          ))}
+          <MenuAccordion onNavigate={() => setMenuOpen(false)} />
         </nav>
 
-        <div className="sn-side-cta-wrap">
-          <Link href="/login" className="sn-side-cta" onClick={() => setMenuOpen(false)}>
-            Mon espace <ArrowRight className="w-4 h-4" />
+        <div className="sn-side-cta-wrap flex flex-col gap-3">
+          <Link href={PLANIFIER_HREF} className="sn-side-cta" onClick={() => setMenuOpen(false)}>
+            Prendre rendez-vous <ArrowRight className="w-4 h-4" />
+          </Link>
+          <Link href="/login" className="sn-side-cta sn-side-cta--ghost" onClick={() => setMenuOpen(false)}>
+            Mon espace
           </Link>
         </div>
       </div>

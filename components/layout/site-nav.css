@@ -152,3 +152,10 @@
     padding-right: 20px !important;
   }
 }
+
+.sn-side-cta--ghost {
+  background: transparent;
+  color: var(--text-strong);
+  border: 1.5px solid var(--border-default);
+}
+.sn-side-cta--ghost:hover { background: var(--surface-muted); }

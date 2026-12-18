@@ -387,3 +387,83 @@
   font-weight: 600;
   color: var(--mia-violet);
 }
+
+/* ─── Restructuration : bandeau de confiance, métiers, méthode, FAQ ─── */
+.trust-strip {
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.icon-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface-accent, var(--mia-purple-tint));
+  color: var(--mia-purple);
+}
+
+.metier-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.metier-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--mia-purple);
+  box-shadow: var(--shadow-md);
+}
+
+.methode-step {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+}
+.ghost-n--light {
+  font-size: 56px;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.35);
+}
+
+.faq-list {
+  border-top: 1px solid var(--border-default);
+}
+.faq-item {
+  border-bottom: 1px solid var(--border-default);
+}
+.faq-q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+  cursor: pointer;
+  list-style: none;
+}
+.faq-q::-webkit-details-marker { display: none; }
+.faq-chevron {
+  color: var(--text-accent);
+  transition: transform 0.2s ease;
+}
+.faq-item[open] .faq-chevron { transform: rotate(180deg); }
+.faq-a {
+  padding: 0 40px 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--text-muted);
+}
+
+.nav-side-cta--ghost {
+  background: transparent;
+  color: var(--text-strong);
+  border: 1.5px solid var(--border-default);
+}
+.nav-side-cta--ghost:hover { background: var(--surface-muted); }
+
+@media (max-width: 767px) {
+  .ghost-n--light { font-size: 44px; }
+  .faq-a { padding-right: 0; }
+}
