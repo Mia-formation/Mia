@@ -12,7 +12,7 @@ import Lenis from 'lenis'
 import {
   ArrowRight, MapPin, Phone, Mail, Clock,
   CheckCircle2, BookOpen,
-  Menu, X, User, Building2, ChevronDown,
+  Menu, X, User, Building2, ChevronDown, CalendarDays,
   Search, Sparkles, LineChart,
   Briefcase, Handshake, Users, FileSpreadsheet, Megaphone, GraduationCap,
 } from 'lucide-react'
@@ -158,6 +158,11 @@ const TRUST_ITEMS = [
   'Réponse sous 24 h ouvrées',
 ]
 
+const TICKER_WORDS = [
+  'Audit IA gratuit', 'Formation sur mesure', 'Prise en charge OPCO',
+  'Certifié Qualiopi', 'Présentiel ou à distance', 'Formateurs du terrain',
+]
+
 const ENTREPRISE_OFFRE_ICONS = [Search, Sparkles, LineChart] as const
 
 /** Cas d'usage de l'IA par métier. */
@@ -272,9 +277,31 @@ export default function LandingPage({
     const ctx = gsap.context(() => {
       const isBackNav = window.scrollY > 50
 
+      // Écran de chargement : seulement à la première visite de la session
+      const loader = document.getElementById('mia-loader')
+      let introDelay = 0
+      let firstVisit = false
+      try { firstVisit = !sessionStorage.getItem('mia-visited'); sessionStorage.setItem('mia-visited', '1') } catch { /* navigation privée */ }
+      if (loader && firstVisit && !isBackNav && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        introDelay = 2.3
+        const num = document.getElementById('mia-loader-num')
+        const counter = { v: 0 }
+        lenis.stop()
+        gsap.timeline({ defaults: { ease: 'expo.inOut' }, onComplete: () => { loader.classList.add('is-done'); lenis.start(); ScrollTrigger.refresh() } })
+          .to('.loader-ring circle', { strokeDashoffset: 0, duration: 1.7, ease: 'power2.inOut' }, 0)
+          .from('.loader-logo', { scale: 0.3, rotate: -140, opacity: 0, duration: 1.3, ease: 'expo.out' }, 0.1)
+          .from('.loader-tag > *', { opacity: 0, y: 14, stagger: 0.08, duration: 0.8, ease: 'power3.out' }, 0.35)
+          .to(counter, { v: 100, duration: 1.8, ease: 'power2.inOut', onUpdate: () => { if (num) num.textContent = String(Math.round(counter.v)) } }, 0)
+          .to('.loader-center, .loader-count', { opacity: 0, y: -30, duration: 0.55, ease: 'power2.in' }, 1.9)
+          .to('.loader-panel--l', { xPercent: -101, duration: 1.3 }, 2.2)
+          .to('.loader-panel--r', { xPercent: 101, duration: 1.3 }, 2.2)
+      } else {
+        loader?.classList.add('is-done')
+      }
+
       if (!isBackNav) {
         const show = { opacity: 1, y: 0 }
-        gsap.timeline({ defaults: { ease: 'power3.out', duration: 0.7 } })
+        gsap.timeline({ delay: introDelay, defaults: { ease: 'power3.out', duration: 0.7 } })
           .fromTo('#hero-badge',     { y: 18, opacity: 0, scale: 0.8 }, { ...show, scale: 1, duration: 0.6, ease: 'back.out(2)' })
           .fromTo('.hero-word',
             { y: 110, opacity: 0, rotateX: -80, filter: 'blur(12px)' },
@@ -475,6 +502,123 @@ export default function LandingPage({
         }
       }
 
+      // ─── Effets inspirés de SF Conduite ─────────────────────────────
+
+      // Phrase dont les mots s'allument au défilement
+      document.querySelectorAll<HTMLElement>('.scrub-words').forEach((el) => {
+        if (!el.dataset.split) {
+          const words = (el.textContent ?? '').trim().split(/\s+/)
+          el.textContent = ''
+          words.forEach((w, i) => {
+            const span = document.createElement('span')
+            span.className = 'sw'
+            span.textContent = w
+            el.appendChild(span)
+            if (i < words.length - 1) el.appendChild(document.createTextNode(' '))
+          })
+          el.dataset.split = '1'
+        }
+        gsap.to(el.querySelectorAll('.sw'), {
+          opacity: 1, stagger: 0.1, ease: 'none',
+          scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true },
+        })
+      })
+
+      // Bandeau incliné : se redresse au défilement, accélère avec la vitesse
+      const tickerTrack = document.querySelector<HTMLElement>('.ticker-track')
+      if (tickerTrack && !reduce) {
+        const dist = tickerTrack.scrollWidth / 2
+        const tickerTween = gsap.fromTo(tickerTrack, { x: 0 }, { x: -dist, duration: dist / 60, ease: 'none', repeat: -1 })
+        gsap.fromTo('.ticker', { rotate: -3, scale: 1.05 }, {
+          rotate: 0, scale: 1, ease: 'none',
+          scrollTrigger: { trigger: '.ticker', start: 'top bottom', end: 'bottom top', scrub: true },
+        })
+        lenis.on('scroll', (e: { velocity: number }) => {
+          const v = Math.min(Math.abs(e.velocity) / 8, 4)
+          gsap.to(tickerTween, { timeScale: 1 + v, duration: 0.2, overwrite: true,
+            onComplete: () => { gsap.to(tickerTween, { timeScale: 1, duration: 1.2 }) } })
+        })
+      }
+
+      // Bouton flottant : apparaît après l'en-tête
+      gsap.set('.fab', { y: '160%' })
+      ScrollTrigger.create({
+        trigger: '#hero', start: 'bottom 60%',
+        onEnter: () => gsap.to('.fab', { y: 0, duration: 0.8, ease: 'expo.out' }),
+        onLeaveBack: () => gsap.to('.fab', { y: '160%', duration: 0.6, ease: 'expo.in' }),
+      })
+
+      // Grand nom dans le pied de page
+      gsap.fromTo('.footer-big', { yPercent: 60, opacity: 0 }, {
+        yPercent: 0, opacity: 1, ease: 'none',
+        scrollTrigger: { trigger: '#footer', start: 'top 85%', end: 'bottom bottom', scrub: true },
+      })
+
+      // FAQ : ouverture / fermeture en douceur
+      document.querySelectorAll<HTMLDetailsElement>('.faq-item').forEach((item) => {
+        const summary = item.querySelector('summary')
+        const answer = item.querySelector<HTMLElement>('.faq-a')
+        if (!summary || !answer) return
+        summary.addEventListener('click', (e) => {
+          e.preventDefault()
+          if (item.open) {
+            gsap.to(answer, { height: 0, opacity: 0, paddingBottom: 0, duration: 0.5, ease: 'expo.inOut',
+              onComplete: () => { item.open = false; gsap.set(answer, { clearProps: 'height,opacity,paddingBottom' }) } })
+          } else {
+            item.open = true
+            gsap.fromTo(answer, { height: 0, opacity: 0, paddingBottom: 0 }, { height: 'auto', opacity: 1, paddingBottom: 22, duration: 0.6, ease: 'expo.out',
+              onComplete: () => { gsap.set(answer, { clearProps: 'height,paddingBottom' }); ScrollTrigger.refresh() } })
+          }
+        })
+      })
+
+      const mm = gsap.matchMedia()
+
+      // Ordinateur : défilement horizontal des métiers, curseur personnalisé
+      mm.add('(min-width: 1024px) and (hover: hover)', () => {
+        const track = document.querySelector<HTMLElement>('.metiers-track')
+        const sec = document.getElementById('metiers')
+        if (track && sec && !reduce) {
+          const dist = () => Math.max(0, track.scrollWidth - (window.innerWidth - track.getBoundingClientRect().left) + 48)
+          gsap.to(track, {
+            x: () => -dist(), ease: 'none',
+            scrollTrigger: { trigger: sec, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 },
+          })
+          gsap.fromTo('.metiers-progress span', { scaleX: 0 }, {
+            scaleX: 1, ease: 'none',
+            scrollTrigger: { trigger: sec, start: 'top top', end: () => '+=' + dist(), scrub: true, invalidateOnRefresh: true },
+          })
+        }
+
+        const cursor = document.querySelector<HTMLElement>('.cursor')
+        const dot = document.querySelector<HTMLElement>('.cursor-dot')
+        const ring = document.querySelector<HTMLElement>('.cursor-ring')
+        const label = document.querySelector<HTMLElement>('.cursor-label')
+        if (cursor && dot && ring && label) {
+          document.documentElement.classList.add('has-cursor')
+          gsap.set([dot, ring], { xPercent: -50, yPercent: -50 })
+          const dx = gsap.quickTo(dot, 'x', { duration: 0.1 }), dy = gsap.quickTo(dot, 'y', { duration: 0.1 })
+          const rx = gsap.quickTo(ring, 'x', { duration: 0.5, ease: 'power3' }), ry = gsap.quickTo(ring, 'y', { duration: 0.5, ease: 'power3' })
+          const onMove = (e: PointerEvent) => {
+            dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY)
+            cursor.classList.add('is-on')
+            const t = e.target as HTMLElement
+            const lab = t.closest<HTMLElement>('[data-cursor]')
+            if (lab) { label.textContent = lab.dataset.cursor ?? ''; cursor.classList.add('is-label'); cursor.classList.remove('is-hover'); return }
+            cursor.classList.remove('is-label')
+            cursor.classList.toggle('is-hover', !!t.closest('a, button, input, select, textarea, label, summary'))
+          }
+          const onLeave = () => cursor.classList.remove('is-on')
+          window.addEventListener('pointermove', onMove)
+          document.addEventListener('pointerleave', onLeave)
+          return () => {
+            window.removeEventListener('pointermove', onMove)
+            document.removeEventListener('pointerleave', onLeave)
+            document.documentElement.classList.remove('has-cursor')
+          }
+        }
+      })
+
       gsap.fromTo('#cta-inner',
         { y: 40, scale: 0.97 },
         { y: 0, scale: 1, duration: 0.9, ease: 'power3.out',
@@ -528,6 +672,30 @@ export default function LandingPage({
     <div className="relative overflow-x-clip" style={{ background: 'var(--surface)', color: 'var(--text-body)' }}>
 
       {/* ══ NAV — transparent over hero, white glass slides in on scroll ════ */}
+      {/* Écran de chargement (première visite) */}
+      <div id="mia-loader" className="loader" aria-hidden="true">
+        <div className="loader-panel loader-panel--l" />
+        <div className="loader-panel loader-panel--r" />
+        <div className="loader-center">
+          <div className="loader-mark">
+            <svg className="loader-ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" /></svg>
+            <Image src={logoLightSrc} alt="" width={64} height={64} className="loader-logo object-contain" />
+          </div>
+          <p className="loader-tag"><span>Formation</span><i /><span>Intelligence artificielle</span></p>
+        </div>
+        <div className="loader-count"><span id="mia-loader-num">0</span><small>%</small></div>
+      </div>
+      {/* Masque l'écran de chargement avant affichage si la page a déjà été vue */}
+      <script
+        dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('mia-visited')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.getElementById('mia-loader').classList.add('is-done')}catch(e){}" }}
+      />
+
+      {/* Curseur personnalisé (ordinateur) */}
+      <div className="cursor" aria-hidden="true">
+        <div className="cursor-dot" />
+        <div className="cursor-ring"><span className="cursor-label" /></div>
+      </div>
+
       <div id="scroll-progress" aria-hidden="true" />
       <nav id="site-nav" className="nav-glass">
         <div className="nav-bg" aria-hidden="true" />
@@ -675,7 +843,7 @@ export default function LandingPage({
             {space === 'accueil' && (
               <div id="espaces" className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left max-w-[720px] mx-auto">
                 {SPACE_CARDS.map(({ href, label, title, desc, cta, Icon }) => (
-                  <Link key={href} href={href} className="space-card tilt-card group">
+                  <Link key={href} href={href} className="space-card tilt-card group" data-cursor="Entrer">
                     <span className="space-card-icon"><Icon className="w-5 h-5" /></span>
                     <span className="space-card-label">{label}</span>
                     <span className="space-card-title">{title}</span>
@@ -728,6 +896,17 @@ export default function LandingPage({
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ══ PHRASE QUI S'ALLUME AU DÉFILEMENT ═════════════════════════════════ */}
+      <section className="statement py-28 sm:py-36">
+        <div className="mx-auto max-w-[1100px] px-8">
+          <p className="scrub-words font-heading">
+            {space === 'particuliers'
+              ? 'Chez MIA Académie, on ne vous apprend pas en théorie. On vous accompagne pas à pas, avec des formateurs du terrain, jusqu’à votre nouveau projet professionnel.'
+              : 'Chez MIA Académie, on ne vous apprend pas l’IA en théorie. On forme vos équipes sur leurs vrais dossiers, pour qu’elles gagnent du temps dès le lendemain.'}
+          </p>
         </div>
       </section>
 
@@ -794,20 +973,43 @@ export default function LandingPage({
               Chaque métier a ses tâches répétitives. Nous formons vos équipes sur leurs vrais dossiers,
               pour qu’elles appliquent l’IA dès le retour au bureau.
             </p>
-            <div className="stagger-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {METIERS.map(({ Icon, title, desc }) => (
-                <div key={title} className="stagger-item tilt-card anim-card metier-card rounded-[20px] p-7">
-                  <span className="icon-tile mb-5"><Icon className="w-5 h-5" /></span>
+            <div className="metiers-track stagger-grid grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {METIERS.map(({ Icon, title, desc }, i) => (
+                <div key={title} className="stagger-item tilt-card anim-card metier-card rounded-[20px] p-7" data-cursor="IA">
+                  <div className="flex items-center justify-between mb-5">
+                    <span className="icon-tile"><Icon className="w-5 h-5" /></span>
+                    <span className="metier-num">{String(i + 1).padStart(2, '0')}</span>
+                  </div>
                   <p className="text-[18px] font-semibold tracking-[-0.02em] mb-2" style={{ color: 'var(--text-strong)' }}>{title}</p>
                   <p className="text-[14px] leading-[1.7]" style={{ color: 'var(--text-muted)' }}>{desc}</p>
                 </div>
               ))}
+              <Link href={PLANIFIER_HREF} className="stagger-item metier-cta rounded-[20px] p-7" data-cursor="Go">
+                <span className="metier-cta-txt">Votre métier<br />n’est pas listé ?</span>
+                <span className="metier-cta-sub">Parlons-en ensemble <ArrowRight className="w-4 h-4" /></span>
+              </Link>
             </div>
+            <div className="metiers-progress" aria-hidden="true"><span /></div>
           </div>
         </section>
       )}
 
       {space !== 'particuliers' && methodeSection}
+
+      {/* ══ BANDEAU INCLINÉ ═══════════════════════════════════════════════════ */}
+      <section className="ticker" aria-label="Nos engagements">
+        <div className="ticker-track">
+          {[0, 1].map((dup) => (
+            <div key={dup} className="ticker-item" aria-hidden={dup === 1}>
+              {TICKER_WORDS.map((w, i) => (
+                <span key={w} className="ticker-word">
+                  <span className={i % 2 ? 'o' : ''}>{w}</span><b>✦</b>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </section>
 
       {space !== 'accueil' && (<>
       <section id="formations" className="py-24" style={{ background: 'var(--surface)' }}>
@@ -1284,6 +1486,8 @@ export default function LandingPage({
             </div>
           </div>
 
+          <div className="footer-big" aria-hidden="true">MIA ACADÉMIE</div>
+
           {/* Bottom bar */}
           <div className="flex items-center justify-between pt-6 flex-wrap gap-4"
                style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
@@ -1304,6 +1508,12 @@ export default function LandingPage({
           </div>
         </div>
       </footer>
+
+      {/* Bouton flottant de prise de rendez-vous */}
+      <Link href={PLANIFIER_HREF} className="fab magnetic" data-cursor="RDV">
+        <span className="fab-ico"><CalendarDays className="w-4 h-4" /></span>
+        <span className="fab-txt">Prendre rendez-vous</span>
+      </Link>
 
     </div>
   )
